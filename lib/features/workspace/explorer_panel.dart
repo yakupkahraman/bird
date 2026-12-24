@@ -4,6 +4,7 @@ import 'package:bird/features/workspace/file_tree_item.dart';
 import 'package:bird/features/workspace/workspace_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:path/path.dart' as p;
 
 class ExplorerPanel extends StatelessWidget {
   const ExplorerPanel({super.key});
@@ -40,7 +41,7 @@ class ExplorerPanel extends StatelessWidget {
           );
         }
 
-        final folderName = workspace.rootPath!.split('/').last;
+        final folderName = explorerFolderName(workspace.rootPath!);
 
         return Container(
           width: double.infinity,
@@ -99,4 +100,16 @@ class ExplorerPanel extends StatelessWidget {
       },
     );
   }
+}
+
+/// The folder name shown at the top of the explorer for [rootPath].
+///
+/// Uses the platform path rules (via `package:path`) so a Windows path
+/// such as `C:\Users\me\project` shows `project`, not the whole path.
+/// Falls back to [rootPath] itself when it has no final component,
+/// e.g. a filesystem root. [context] exists so tests can pin the
+/// Windows rules on any host.
+String explorerFolderName(String rootPath, {p.Context? context}) {
+  final name = (context ?? p.context).basename(rootPath);
+  return name.isEmpty ? rootPath : name;
 }
